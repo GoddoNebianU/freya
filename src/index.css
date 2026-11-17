@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", sans-serif;
+}
+
+:root {
+  --safe-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+/*
+ * iOS 添加到主屏幕后，首次渲染时 safe-area-inset-bottom 可能晚几百毫秒才生效。
+ * 先用全面屏 Home Indicator 的固定高度兜底，避免 FAB 先压在横条上再跳起来。
+ * iPhone 竖屏 34px / 横屏 21px。
+ */
+html[data-ios-standalone] {
+  --safe-bottom: max(20px, 34px, env(safe-area-inset-bottom, 0px));
+}
+
+@media (orientation: landscape) {
+  html[data-ios-standalone] {
+    --safe-bottom: max(20px, 21px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #05060a;
+  color: #e7ecf5;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.category-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+
+.category-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.category-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.category-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.category-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.38);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: toast-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter {
+    animation: none;
+  }
+}
+
+canvas {
+  outline: none;
+}
