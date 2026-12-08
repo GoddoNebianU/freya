@@ -43,22 +43,13 @@ const toneClass: Record<Tone, string> = {
   done: 'text-success',
 };
 
-/** 把 'YYYY-MM-DD[ HH:MM]' 转成「过期 2 天 / 今天 08:00 / 12-20」这样的短标签。 */
+/** 把 'YYYY-MM-DD[ HH:MM]' 转成「过期 2 天 / 今天 08:00 / 剩 9 天」这样的短标签。 */
 function dueMeta(due: string | null): { text: string; tone: Tone; full: string } {
   if (!due) return { text: '无截止', tone: 'muted', full: '无截止' };
   const date = due.slice(0, 10);
   const time = due.length > 10 ? due.slice(11, 16) : '';
   const delta = Math.round((dayStart(date) - startOfToday()) / DAY);
-  const relative =
-    delta < 0
-      ? `过期 ${-delta} 天`
-      : delta === 0
-        ? '今天'
-        : delta === 1
-          ? '明天'
-          : delta === 2
-            ? '后天'
-            : date.slice(5).replace('-', '/');
+  const relative = delta < 0 ? `过期 ${-delta} 天` : delta === 0 ? '今天' : `剩 ${delta} 天`;
   return {
     text: time ? `${relative} ${time}` : relative,
     tone: delta < 0 ? 'overdue' : delta <= 1 ? 'soon' : 'normal',
