@@ -44,53 +44,32 @@ const toneClass: Record<Tone, string> = {
 };
 
 /** 把 'YYYY-MM-DD[ HH:MM]' 转成「过期 2 天 / 今天 08:00 / 剩 9 天」这样的短标签。 */
-function dueMeta(due: string | null): { text: string; tone: Tone; full: string } {
-  if (!due) return { text: '无截止', tone: 'muted', full: '无截止' };
+type DueMeta = { text: string; relative: string; tone: Tone; full: string };
+
+function dueMeta(due: string | null): DueMeta {
+  if (!due) return { text: '无截止', relative: '无截止', tone: 'muted', full: '无截止' };
   const date = due.slice(0, 10);
   const time = due.length > 10 ? due.slice(11, 16) : '';
   const delta = Math.round((dayStart(date) - startOfToday()) / DAY);
   const relative = delta < 0 ? `过期 ${-delta} 天` : delta === 0 ? '今天' : `剩 ${delta} 天`;
   return {
     text: time ? `${relative} ${time}` : relative,
+    relative,
     tone: delta < 0 ? 'overdue' : delta <= 1 ? 'soon' : 'normal',
     full: due,
   };
 }
 
-/** 已完成的条目显示完成时间，而不是拿原截止时间去算「过期」。 */
-function completionMeta(todo: Todo): { text: string; tone: Tone; full: string } {
-  const completedAt = todo.completed_at;
-  if (!completedAt) {
-    // 勾选图标已经表示完成，旧记录没有时间就不再重复写「已完成」
-    return {
-      text: '',
-      tone: 'done',
-      full: todo.due ? `已完成（旧记录无完成时间）· 截止 ${todo.due}` : '已完成（旧记录无完成时间）',
-    };
-  }
-  const date = completedAt.slice(0, 10);
-  const time = completedAt.length > 10 ? completedAt.slice(11, 16) : '';
-  const delta = Math.round((dayStart(date) - startOfToday()) / DAY);
-  const relative =
-    delta === 0
-      ? '今天'
-      : delta === -1
-        ? '昨天'
-        : delta < 0 && delta > -7
-          ? `${-delta} 天前`
-          : date.slice(5).replace('-', '/');
-  return {
-    text: `完成 ${relative}${time ? ` ${time}` : ''}`,
-    tone: 'done',
-    full: `完成于 ${completedAt}${todo.due ? ` · 截止 ${todo.due}` : ''}`,
-  };
+/** 已完成的条目不再显示天数，详细信息留在详情弹窗里。 */
+function doneTitle(todo: Todo): string {
+  if (todo.completed_at) return `完成于 ${todo.completed_at}${todo.due ? ` · 截止 ${todo.due}` : ''}`;
+  return todo.due ? `已完成（旧记录无完成时间）· 截止 ${todo.due}` : '已完成（旧记录无完成时间）';
 }
 
-function TodoRow({ todo }: { todo: Todo }) {
+function TodoRow({ todo, onOpen }: { todo: Todo; onOpen: (id: number) => void }) {
   const toggleTodo = useStore((s) => s.toggleTodo);
-  const openEditTodo = useStore((s) => s.openEditTodo);
   const done = todo.done !== 0;
-  const meta = done ? completionMeta(todo) : dueMeta(todo.due);
+  const meta = done ? null : dueMeta(todo.due);
 
   return (
     <li
@@ -115,9 +94,9 @@ function TodoRow({ todo }: { todo: Todo }) {
 
         <button
           type="button"
-          onClick={() => openEditTodo(todo)}
+          onClick={() => onOpen(todo.id)}
           className="min-w-0 flex-1 text-left"
-          title={meta.full}
+          title={meta ? meta.full : doneTitle(todo)}
         >
           <div className="flex items-start justify-between gap-3">
             <span
@@ -127,7 +106,7 @@ function TodoRow({ todo }: { todo: Todo }) {
             >
               {todo.title}
             </span>
-            {meta.text && (
+            {meta && (
               <span className={`shrink-0 whitespace-nowrap text-xs ${toneClass[meta.tone]}`}>{meta.text}</span>
             )}
           </div>
@@ -144,6 +123,87 @@ function TodoRow({ todo }: { todo: Todo }) {
         </button>
       </div>
     </li>
+  );
+}
+
+/** 点开待办先看详情，详情里再点「编辑」才进入表单。 */
+export function TodoViewer({ todo, onClose, onEdit }: { todo: Todo; onClose: () => void; onEdit: () => void }) {
+  const done = todo.done !== 0;
+  const meta = done ? null : dueMeta(todo.due);
+
+  return (
+    <div className={overlayClass} onPointerDown={onClose}>
+      <article
+        role="dialog"
+        aria-modal="true"
+        aria-label="待办详情"
+        className={`no-scrollbar max-h-[82dvh] max-w-md overflow-y-auto ${panelClass}`}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11px] ${
+              done ? 'bg-success/10 text-success' : 'bg-fg/[0.06] text-fg/50'
+            }`}
+          >
+            {done ? '已完成' : '未完成'}
+          </span>
+          <button
+            onClick={onClose}
+            aria-label="关闭"
+            className="shrink-0 rounded-lg px-2 py-1 text-sm text-fg/35 hover:bg-fg/5 hover:text-fg/70"
+          >
+            ✕
+          </button>
+        </div>
+
+        <h2 className={`break-words text-lg font-semibold leading-snug ${done ? 'text-fg/70 line-through' : 'text-fg'}`}>
+          {todo.title}
+        </h2>
+        {todo.course && (
+          <span className="mt-2 inline-block rounded-md bg-fg/[0.06] px-2 py-0.5 text-[11px] text-fg/50">
+            {todo.course}
+          </span>
+        )}
+
+        <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt className="text-fg/35">截止</dt>
+          <dd className="text-fg/70">
+            {todo.due ? (
+              <>
+                {todo.due}
+                {meta && <span className={`ml-2 text-xs ${toneClass[meta.tone]}`}>{meta.relative}</span>}
+              </>
+            ) : (
+              '未设置'
+            )}
+          </dd>
+          <dt className="text-fg/35">创建</dt>
+          <dd className="text-fg/70">{todo.created_at}</dd>
+          {done && (
+            <>
+              <dt className="text-fg/35">完成</dt>
+              <dd className="text-fg/70">{todo.completed_at ?? '—'}</dd>
+            </>
+          )}
+        </dl>
+
+        {todo.note && (
+          <p className="mt-5 whitespace-pre-wrap rounded-xl bg-fg/[0.03] p-3 text-sm leading-relaxed text-fg/65">
+            {todo.note}
+          </p>
+        )}
+
+        <div className="mt-6 flex gap-2">
+          <button type="button" onClick={onClose} className={ghostButton}>
+            关闭
+          </button>
+          <button type="button" onClick={onEdit} className={primaryButton}>
+            编辑
+          </button>
+        </div>
+      </article>
+    </div>
   );
 }
 
@@ -308,10 +368,13 @@ export function TodoEditor({ draft, onClose }: { draft: TodoDraft; onClose: () =
 export default function TodoView() {
   const todos = useStore((s) => s.todos);
   const openNewTodo = useStore((s) => s.openNewTodo);
+  const openEditTodo = useStore((s) => s.openEditTodo);
   const [filter, setFilter] = useState<'pending' | 'all'>('pending');
+  const [viewingId, setViewingId] = useState<number | null>(null);
 
   const pending = useMemo(() => todos.filter((todo) => !todo.done).length, [todos]);
   const visible = filter === 'pending' ? todos.filter((todo) => !todo.done) : todos;
+  const viewing = viewingId === null ? null : (todos.find((todo) => todo.id === viewingId) ?? null);
 
   const segment = (target: 'pending' | 'all', label: string, count: number) => (
     <button
@@ -345,7 +408,7 @@ export default function TodoView() {
           ) : (
             <ul className="mx-auto flex w-full max-w-2xl flex-col gap-2">
               {visible.map((todo) => (
-                <TodoRow key={todo.id} todo={todo} />
+                <TodoRow key={todo.id} todo={todo} onOpen={setViewingId} />
               ))}
             </ul>
           )}
@@ -359,6 +422,17 @@ export default function TodoView() {
       >
         +
       </button>
+
+      {viewing && (
+        <TodoViewer
+          todo={viewing}
+          onClose={() => setViewingId(null)}
+          onEdit={() => {
+            openEditTodo(viewing);
+            setViewingId(null);
+          }}
+        />
+      )}
     </>
   );
 }
