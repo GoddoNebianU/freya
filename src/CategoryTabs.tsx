@@ -15,8 +15,8 @@ export default function CategoryTabs({ categories, active, onSelect }: Props) {
           onClick={() => onSelect(category)}
           className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-sm transition ${
             category === active
-              ? 'bg-white font-semibold text-black'
-              : 'bg-white/[0.06] text-white/55 hover:bg-white/10 hover:text-white/80'
+              ? 'bg-accent font-semibold text-accent-fg'
+              : 'bg-fg/[0.06] text-fg/55 hover:bg-fg/10 hover:text-fg/80'
           }`}
         >
           {category}

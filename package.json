@@ -1,23 +1,45 @@
 {
   "name": "freya",
-  "private": true,
+  "version": "1.0.0",
+  "description": "单用户 3D 标签云笔记 + 待办，基于 Bun、React 与 SQLite。",
+  "license": "MIT",
+  "author": "GoddoNebianU",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoddoNebianU/freya.git"
+  },
+  "homepage": "https://github.com/GoddoNebianU/freya#readme",
+  "bugs": {
+    "url": "https://github.com/GoddoNebianU/freya/issues"
+  },
+  "keywords": [
+    "notes",
+    "note-taking",
+    "todo",
+    "3d",
+    "tag-cloud",
+    "react",
+    "typescript",
+    "bun",
+    "sqlite",
+    "pwa",
+    "self-hosted"
+  ],
   "type": "module",
+  "engines": {
+    "bun": ">=1.4"
+  },
   "scripts": {
-    "dev": "concurrently -n api,web -c cyan,magenta \"bun run dev:api\" \"bun run dev:web\"",
+    "dev": "bun run --parallel dev:api dev:web",
     "dev:api": "bun --watch server/index.ts --data-dir .",
     "dev:web": "vite",
     "build": "vite build",
-    "build:sea": "node scripts/build-sea.mjs",
+    "build:sea": "bun scripts/build-sea.ts",
     "start": "bun server/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.8",
-    "@inquirer/confirm": "^6.4.0",
-    "commander": "^15.1.0",
     "d3-force-3d": "^3.0.6",
-    "env-paths": "^4.0.0",
-    "hono": "^4.13.18",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-force-graph-3d": "^1.29.2",
@@ -27,23 +49,15 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.4.4",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "concurrently": "^10.0.7",
-    "esbuild": "^0.28.2",
-    "postject": "1.0.0-alpha.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },
-  "engines": {
-    "node": ">=24"
-  },
-  "packageManager": "bun@1.4.4",
-  "trustedDependencies": [
-    "esbuild"
-  ]
+  "packageManager": "bun@1.4.4"
 }

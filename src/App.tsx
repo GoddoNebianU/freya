@@ -2,18 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { buildColorScheme } from './colors';
 import CategoryTabs from './CategoryTabs';
 import Graph from './Graph';
-import { useStore, type Draft } from './store';
+import { useStore, type Draft, type View } from './store';
+import { usePrefersDark } from './theme';
+import TodoView, { TodoEditor } from './TodoView';
 
-const labelClass = 'block text-xs text-white/45';
+const labelClass = 'block text-xs text-fg/45';
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-base text-white outline-none placeholder:text-white/25 focus:border-white/30';
+  'mt-1.5 w-full rounded-xl border border-line bg-fg/[0.05] px-3.5 py-2.5 text-base text-fg outline-none placeholder:text-fg/25 focus:border-fg/30';
 const overlayClass =
-  'fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[8dvh] backdrop-blur-sm sm:items-center sm:pt-0';
-const panelClass = 'w-full rounded-2xl border border-white/10 bg-[#0b1020] p-5 shadow-2xl';
+  'fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[8dvh] backdrop-blur-sm sm:items-center sm:pt-0';
+const panelClass = 'w-full rounded-2xl border border-line bg-panel p-5 text-fg shadow-2xl';
 const buttonClass = 'rounded-xl px-3.5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50';
-const primaryButton = `${buttonClass} flex-1 bg-white font-semibold text-black hover:bg-white/90`;
-const ghostButton = `${buttonClass} flex-1 bg-white/5 text-white/60 hover:bg-white/10`;
-const dangerButton = `${buttonClass} bg-red-500/10 text-red-300 hover:bg-red-500/20`;
+const primaryButton = `${buttonClass} flex-1 bg-accent font-semibold text-accent-fg hover:bg-accent/90`;
+const ghostButton = `${buttonClass} flex-1 bg-fg/[0.05] text-fg/60 hover:bg-fg/10`;
+const dangerButton = `${buttonClass} bg-danger/10 text-danger hover:bg-danger/20`;
 
 function Editor({ draft, categories, onClose }: { draft: Draft; categories: string[]; onClose: () => void }) {
   const save = useStore((s) => s.save);
@@ -69,7 +71,7 @@ function Editor({ draft, categories, onClose }: { draft: Draft; categories: stri
             submit();
           }}
         >
-          <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-white/35">
+          <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-fg/35">
             {id === undefined ? '新建条目' : '编辑条目'}
           </div>
 
@@ -92,22 +94,12 @@ function Editor({ draft, categories, onClose }: { draft: Draft; categories: stri
           <label className={`${labelClass} mt-4`} htmlFor="note-title">
             标题
           </label>
-          <input
-            id="note-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={inputClass}
-          />
+          <input id="note-title" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
 
           <label className={`${labelClass} mt-4`} htmlFor="note-tags">
             标签
           </label>
-          <input
-            id="note-tags"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-            className={inputClass}
-          />
+          <input id="note-tags" value={tags} onChange={(e) => setTags(e.target.value)} className={inputClass} />
 
           <label className={`${labelClass} mt-4`} htmlFor="note-content">
             内容
@@ -120,7 +112,7 @@ function Editor({ draft, categories, onClose }: { draft: Draft; categories: stri
             className={`${inputClass} resize-none leading-relaxed`}
           />
 
-          {invalid && <p className="mt-3 text-xs text-red-300">{invalid}</p>}
+          {invalid && <p className="mt-3 text-xs text-danger">{invalid}</p>}
 
           <div className="mt-5 flex gap-2">
             {id !== undefined && (
@@ -142,29 +134,29 @@ function Editor({ draft, categories, onClose }: { draft: Draft; categories: stri
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="mb-4 flex items-center justify-between gap-3">
-            <span className="truncate rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-white/50">
+            <span className="truncate rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11px] text-fg/50">
               {draft.category}
             </span>
             <button
               onClick={onClose}
               aria-label="关闭"
-              className="shrink-0 rounded-lg px-2 py-1 text-sm text-white/35 hover:bg-white/5 hover:text-white/70"
+              className="shrink-0 rounded-lg px-2 py-1 text-sm text-fg/35 hover:bg-fg/5 hover:text-fg/70"
             >
               ✕
             </button>
           </div>
-          <h2 className="text-lg font-semibold leading-snug text-white">{draft.title}</h2>
+          <h2 className="text-lg font-semibold leading-snug text-fg">{draft.title}</h2>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {draft.tags
               .split(/[,，\s]+/)
               .filter(Boolean)
               .map((tag) => (
-                <span key={tag} className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/45">
+                <span key={tag} className="rounded-md bg-fg/[0.06] px-2 py-0.5 text-[11px] text-fg/45">
                   #{tag}
                 </span>
               ))}
           </div>
-          <p className="mt-5 whitespace-pre-wrap text-sm leading-relaxed text-white/65">{draft.content}</p>
+          <p className="mt-5 whitespace-pre-wrap text-sm leading-relaxed text-fg/65">{draft.content}</p>
           <div className="mt-6 flex gap-2">
             <button onClick={onClose} className={ghostButton}>
               关闭
@@ -199,18 +191,13 @@ function RenameCategory({ from, onClose }: { from: string; onClose: () => void }
           });
         }}
       >
-        <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-white/35">重命名分类</div>
+        <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-fg/35">重命名分类</div>
 
         <label className={labelClass} htmlFor="rename-category">
           分类
         </label>
-        <input
-          id="rename-category"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className={inputClass}
-        />
-        <p className="mt-3 text-xs text-white/35">「{from}」下的所有条目都会改到新分类。</p>
+        <input id="rename-category" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        <p className="mt-3 text-xs text-fg/35">「{from}」下的所有条目都会改到新分类。</p>
 
         <div className="mt-5 flex gap-2">
           <button type="button" disabled={busy} onClick={onClose} className={ghostButton}>
@@ -232,7 +219,7 @@ function Toasts() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-[max(60px,calc(env(safe-area-inset-top)+52px))] z-[60] flex flex-col items-center gap-2 px-4"
+      className="pointer-events-none fixed inset-x-0 top-[max(104px,calc(env(safe-area-inset-top)+96px))] z-[60] flex flex-col items-center gap-2 px-4"
     >
       {toasts.map((toast) => (
         <button
@@ -242,8 +229,8 @@ function Toasts() {
           onClick={() => dismissToast(toast.id)}
           className={`toast-enter pointer-events-auto max-w-[min(92vw,30rem)] rounded-xl border px-4 py-2 text-center text-sm shadow-xl backdrop-blur-md ${
             toast.kind === 'error'
-              ? 'border-red-400/30 bg-red-500/20 text-red-100'
-              : 'border-emerald-400/30 bg-emerald-500/20 text-emerald-50'
+              ? 'border-danger/30 bg-danger/10 text-danger'
+              : 'border-success/30 bg-success/10 text-success'
           }`}
         >
           {toast.message}
@@ -253,68 +240,114 @@ function Toasts() {
   );
 }
 
+function ViewTabs({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+  const item = (target: View, label: string) => (
+    <button
+      type="button"
+      aria-pressed={view === target}
+      onClick={() => onChange(target)}
+      className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+        view === target ? 'bg-accent text-accent-fg' : 'text-fg/55 hover:text-fg/80'
+      }`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-fg/[0.06] p-0.5">
+      {item('notes', '笔记')}
+      {item('todos', '待办')}
+    </div>
+  );
+}
+
 export default function App() {
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
   const entries = useStore((s) => s.entries);
   const categories = useStore((s) => s.categories);
   const activeCategory = useStore((s) => s.activeCategory);
   const draft = useStore((s) => s.draft);
+  const todoDraft = useStore((s) => s.todoDraft);
   const load = useStore((s) => s.load);
+  const loadTodos = useStore((s) => s.loadTodos);
   const select = useStore((s) => s.select);
   const openNew = useStore((s) => s.openNew);
   const openEdit = useStore((s) => s.openEdit);
   const closeDraft = useStore((s) => s.closeDraft);
+  const closeTodoDraft = useStore((s) => s.closeTodoDraft);
   const [renaming, setRenaming] = useState<string | null>(null);
+
+  const dark = usePrefersDark();
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadTodos();
+  }, [load, loadTodos]);
 
   const visible = useMemo(
     () => entries.filter((entry) => entry.category === activeCategory),
     [entries, activeCategory],
   );
-  const colors = useMemo(() => buildColorScheme(entries), [entries]);
+  const colors = useMemo(() => buildColorScheme(entries, dark ? 'dark' : 'light'), [entries, dark]);
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#05060a]">
-      <header className="z-10 flex shrink-0 items-center gap-2 border-b border-white/5 bg-[#05060a] px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
-        <span className="shrink-0 select-none pl-1 pr-1.5 text-[11px] font-semibold tracking-[0.22em] text-white/35">
-          NOTE
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-canvas text-fg">
+      <header className="z-10 flex shrink-0 items-center gap-2 border-b border-line bg-canvas px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))]">
+        <span className="shrink-0 select-none pl-1 pr-1.5 text-[11px] font-semibold tracking-[0.22em] text-fg/35">
+          FREYA
         </span>
-        <CategoryTabs categories={categories} active={activeCategory} onSelect={select} />
-        {activeCategory && (
-          <button
-            onClick={() => setRenaming(activeCategory)}
-            aria-label="重命名分类"
-            title="重命名分类"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/55 transition hover:bg-white/10 hover:text-white/85"
-          >
-            ✎
-          </button>
+        <ViewTabs view={view} onChange={setView} />
+        {view === 'notes' ? (
+          <>
+            <CategoryTabs categories={categories} active={activeCategory} onSelect={select} />
+            {activeCategory && (
+              <button
+                onClick={() => setRenaming(activeCategory)}
+                aria-label="重命名分类"
+                title="重命名分类"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fg/[0.06] text-fg/55 transition hover:bg-fg/10 hover:text-fg/85"
+              >
+                ✎
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="flex-1" />
         )}
       </header>
 
       <main className="relative min-h-0 flex-1">
-        <div className="absolute inset-0">
-          <Graph entries={visible} colors={colors} onEdit={openEdit} />
-        </div>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.10),transparent_62%)]" />
+        {view === 'notes' ? (
+          <>
+            <div className="absolute inset-0">
+              <Graph key={dark ? 'dark' : 'light'} entries={visible} colors={colors} dark={dark} onEdit={openEdit} />
+            </div>
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--glow),transparent_62%)]" />
 
-        {entries.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-white/25">暂无条目</div>
+            {entries.length === 0 && (
+              <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-fg/25">
+                暂无条目
+              </div>
+            )}
+
+            <button
+              onClick={openNew}
+              aria-label="新建条目"
+              className="absolute bottom-[var(--safe-bottom)] right-4 z-10 grid h-14 w-14 place-items-center rounded-full bg-accent text-2xl font-light text-accent-fg shadow-[0_8px_30px_rgba(0,0,0,0.28)] transition active:scale-95"
+            >
+              +
+            </button>
+          </>
+        ) : (
+          <TodoView />
         )}
-
-        <button
-          onClick={openNew}
-          aria-label="新建条目"
-          className="absolute bottom-[var(--safe-bottom)] right-4 z-10 grid h-14 w-14 place-items-center rounded-full bg-white text-2xl font-light text-black shadow-[0_8px_30px_rgba(255,255,255,0.22)] transition active:scale-95"
-        >
-          +
-        </button>
       </main>
 
       <Toasts />
       {draft && <Editor key={draft.id ?? 'new'} draft={draft} categories={categories} onClose={closeDraft} />}
+      {todoDraft && <TodoEditor key={todoDraft.id ?? 'new'} draft={todoDraft} onClose={closeTodoDraft} />}
       {renaming && <RenameCategory key={renaming} from={renaming} onClose={() => setRenaming(null)} />}
     </div>
   );

@@ -5,8 +5,50 @@
     "Noto Sans SC", sans-serif;
 }
 
+/* 主题色板跟随系统 prefers-color-scheme，组件里只用语义色（canvas/panel/fg/line/accent） */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-fg: var(--fg);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+}
+
 :root {
+  color-scheme: light dark;
   --safe-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+
+  /* 明亮模式（默认） */
+  --canvas: #f2f4f9;
+  --panel: #ffffff;
+  --fg: #141a28;
+  --line: rgb(20 26 40 / 0.12);
+  --accent: #141a28;
+  --accent-fg: #ffffff;
+  --danger: #b91c1c;
+  --success: #047857;
+  --glow: rgb(99 102 241 / 0.12);
+  --scroll-thumb: rgb(20 26 40 / 0.22);
+  --scroll-thumb-hover: rgb(20 26 40 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #05060a;
+    --panel: #0b1020;
+    --fg: #e7ecf5;
+    --line: rgb(255 255 255 / 0.1);
+    --accent: #ffffff;
+    --accent-fg: #05060a;
+    --danger: #fca5a5;
+    --success: #6ee7b7;
+    --glow: rgb(99 102 241 / 0.1);
+    --scroll-thumb: rgb(255 255 255 / 0.22);
+    --scroll-thumb-hover: rgb(255 255 255 / 0.38);
+  }
 }
 
 /*
@@ -38,8 +80,8 @@ body {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #05060a;
-  color: #e7ecf5;
+  background: var(--canvas);
+  color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -61,7 +103,7 @@ select {
 
 .category-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 .category-scroll::-webkit-scrollbar {
@@ -74,11 +116,11 @@ select {
 
 .category-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.22);
+  background: var(--scroll-thumb);
 }
 
 .category-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 255 255 / 0.38);
+  background: var(--scroll-thumb-hover);
 }
 
 @keyframes toast-in {

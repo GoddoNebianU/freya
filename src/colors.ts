@@ -14,7 +14,8 @@ const sumWeights = (map: Map<string, number> | undefined) => {
   return total;
 };
 
-export function buildColorScheme(entries: Entry[]): ColorScheme {
+export function buildColorScheme(entries: Entry[], mode: 'dark' | 'light' = 'dark'): ColorScheme {
+  const dark = mode === 'dark';
   const tags = [...new Set(entries.flatMap((entry) => entry.tags))];
   const weights: Weights = new Map(tags.map((tag) => [tag, new Map<string, number>()]));
 
@@ -81,12 +82,18 @@ export function buildColorScheme(entries: Entry[]): ColorScheme {
     return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
   };
 
+  const lightness = (tag: string) =>
+    dark ? `hsl(${hues.get(tag)!.toFixed(1)} 70% 65%)` : `hsl(${hues.get(tag)!.toFixed(1)} 62% 42%)`;
+
   return {
-    tagColor: (tag) => {
-      const hue = hues.get(tag);
-      return hue === undefined ? `hsl(${offset.toFixed(1)} 0% 65%)` : `hsl(${hue.toFixed(1)} 70% 65%)`;
-    },
-    entryColor: (entryTags) => `hsl(${entryHue(entryTags).toFixed(1)} 72% 66%)`,
-    entryBackground: (entryTags) => `hsla(${entryHue(entryTags).toFixed(1)} 45% 14% / 0.94)`,
+    tagColor: (tag) => (hues.has(tag) ? lightness(tag) : `hsl(${offset.toFixed(1)} 0% ${dark ? 65 : 45}%)`),
+    entryColor: (entryTags) =>
+      dark
+        ? `hsl(${entryHue(entryTags).toFixed(1)} 72% 66%)`
+        : `hsl(${entryHue(entryTags).toFixed(1)} 62% 42%)`,
+    entryBackground: (entryTags) =>
+      dark
+        ? `hsla(${entryHue(entryTags).toFixed(1)} 45% 14% / 0.94)`
+        : `hsla(${entryHue(entryTags).toFixed(1)} 72% 95% / 0.96)`,
   };
 }

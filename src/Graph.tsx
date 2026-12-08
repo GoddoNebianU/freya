@@ -9,6 +9,7 @@ import SpriteText from 'three-spritetext';
 import type { PerspectiveCamera } from 'three';
 import type { Entry } from './api';
 import type { ColorScheme } from './colors';
+import { graphBackground, graphText } from './theme';
 
 type Node = { id: number; title: string; tags: string[] };
 type Link = { source: number; target: number; color: string; curvature: number; curveRotation: number };
@@ -18,10 +19,12 @@ type GLink = LinkObject<Node, Link>;
 export default function Graph({
   entries,
   colors,
+  dark,
   onEdit,
 }: {
   entries: Entry[];
   colors: ColorScheme;
+  dark: boolean;
   onEdit: (entry: Entry) => void;
 }) {
   const graphRef = useRef<ForceGraphMethods<GNode, GLink> | undefined>(undefined);
@@ -108,21 +111,24 @@ export default function Graph({
     fitCamera();
   }, [fitCamera]);
 
-  const nodeObject = useCallback((node: GNode) => {
-    const text = node.tags.length
-      ? `${node.title}\n${node.tags.map((tag) => `#${tag}`).join('  ')}`
-      : node.title;
-    const sprite = new SpriteText(text, 6.5, '#e7ecf5');
-    sprite.fontFace = 'ui-sans-serif, system-ui, "PingFang SC", "Noto Sans SC", sans-serif';
-    sprite.fontSize = 72;
-    sprite.fontWeight = '600';
-    sprite.backgroundColor = colors.entryBackground(node.tags);
-    sprite.borderColor = colors.entryColor(node.tags);
-    sprite.borderWidth = 1;
-    sprite.borderRadius = 1.5;
-    sprite.padding = [2, 1];
-    return sprite;
-  }, [colors]);
+  const nodeObject = useCallback(
+    (node: GNode) => {
+      const text = node.tags.length
+        ? `${node.title}\n${node.tags.map((tag) => `#${tag}`).join('  ')}`
+        : node.title;
+      const sprite = new SpriteText(text, 6.5, graphText(dark));
+      sprite.fontFace = 'ui-sans-serif, system-ui, "PingFang SC", "Noto Sans SC", sans-serif';
+      sprite.fontSize = 72;
+      sprite.fontWeight = '600';
+      sprite.backgroundColor = colors.entryBackground(node.tags);
+      sprite.borderColor = colors.entryColor(node.tags);
+      sprite.borderWidth = 1;
+      sprite.borderRadius = 1.5;
+      sprite.padding = [2, 1];
+      return sprite;
+    },
+    [colors, dark],
+  );
 
   const handleNodeClick = useCallback(
     (node: GNode) => {
@@ -142,13 +148,13 @@ export default function Graph({
           graphData={data}
           warmupTicks={30}
           cooldownTicks={120}
-          backgroundColor="#05060a"
+          backgroundColor={graphBackground(dark)}
           showNavInfo={false}
           nodeThreeObject={nodeObject}
           linkColor="color"
           linkCurvature="curvature"
           linkCurveRotation="curveRotation"
-          linkOpacity={0.5}
+          linkOpacity={dark ? 0.5 : 0.65}
           linkWidth={1}
           enableNodeDrag={false}
           onNodeClick={handleNodeClick}

@@ -1,7 +1,14 @@
 node_modules
 dist
 build
-.cache
 data.db
 data.db-*
+data/
 *.log
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+.vscode
+.idea

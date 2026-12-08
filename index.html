@@ -6,9 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual"
     />
-    <meta name="theme-color" content="#05060a" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="单用户 3D 标签云笔记" />
+    <meta name="theme-color" content="#f2f4f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="单用户 3D 标签云笔记 + 待办" />
     <script>
       // iOS standalone 首次渲染时 env(safe-area-inset-*) 可能还是 0，先用固定值兜底。
       if (navigator.standalone === true) {
@@ -20,6 +21,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Freya" />
     <meta name="application-name" content="Freya" />
+    <script>
+      // iOS 状态栏文字颜色没有 media 属性，跟随系统手动切一下
+      const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      const scheme = matchMedia('(prefers-color-scheme: dark)');
+      const syncStatusBar = (event) => statusBar.setAttribute('content', event.matches ? 'black-translucent' : 'default');
+      syncStatusBar(scheme);
+      scheme.addEventListener('change', syncStatusBar);
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />

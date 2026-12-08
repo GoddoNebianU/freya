@@ -3,11 +3,11 @@
  *
  * 策略：
  *   - 应用外壳（index.html）：network-first，离线回退到缓存
- *   - /api/data：network-first，离线回退到最近一次数据（只读浏览）
+ *   - /api/data、/api/todos：network-first，离线回退到最近一次数据（只读浏览）
  *   - 静态资源（assets/*、图标、manifest）：stale-while-revalidate
  * 写入策略变更时递增 VERSION，旧缓存会在 activate 时清理。
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `freya-shell-${VERSION}`;
 const DATA_CACHE = `freya-data-${VERSION}`;
 const ASSET_CACHE = `freya-assets-${VERSION}`;
@@ -153,7 +153,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/sw.js') return;
 
   if (url.pathname.startsWith('/api/')) {
-    if (url.pathname === '/api/data') {
+    // 写请求（POST/PATCH/DELETE）已在上面放行；这里只缓存只读的 GET 数据
+    if (url.pathname === '/api/data' || url.pathname === '/api/todos') {
       event.respondWith(networkFirst(event, request, DATA_CACHE, 6000));
     }
     return;

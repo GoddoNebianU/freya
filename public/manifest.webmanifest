@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Freya",
   "short_name": "Freya",
-  "description": "单用户 3D 标签云笔记",
+  "description": "单用户 3D 标签云笔记 + 待办",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "/",
