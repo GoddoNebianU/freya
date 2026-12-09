@@ -15,6 +15,8 @@ type Node = { id: number; title: string; tags: string[] };
 type Link = { source: number; target: number; color: string; curvature: number; curveRotation: number };
 type GNode = NodeObject<Node>;
 type GLink = LinkObject<Node, Link>;
+// react-force-graph 的 TS 类型只声明了 cameraPosition 的 setter 形式
+type CameraPose = { x: number; y: number; z: number; lookAt: { x: number; y: number; z: number } };
 
 export default function Graph({
   entries,
@@ -64,9 +66,13 @@ export default function Graph({
   }, [entries, colors]);
 
   const needsFit = useRef(true);
+  // 用户自己动过视角后，就不再自动取景，避免把视角抢回去
+  const userMoved = useRef(false);
+  const fitAt = useRef(0);
 
   useEffect(() => {
     needsFit.current = true;
+    userMoved.current = false;
   }, [data]);
 
   useEffect(() => {
@@ -108,8 +114,20 @@ export default function Graph({
   const handleEngineStop = useCallback(() => {
     if (!needsFit.current) return;
     needsFit.current = false;
+    if (userMoved.current) return;
+    fitAt.current = performance.now();
     fitCamera();
   }, [fitCamera]);
+
+  const markUserMoved = useCallback(() => {
+    userMoved.current = true;
+    const graph = graphRef.current;
+    // 自动取景动画（600ms）还没结束就上手了：立刻停在当前位置，别和手指抢
+    if (!graph || performance.now() - fitAt.current > 700) return;
+    fitAt.current = 0;
+    const pose = (graph as unknown as { cameraPosition: () => CameraPose }).cameraPosition();
+    graph.cameraPosition({ x: pose.x, y: pose.y, z: pose.z }, pose.lookAt, 0);
+  }, []);
 
   const nodeObject = useCallback(
     (node: GNode) => {
@@ -139,7 +157,12 @@ export default function Graph({
   );
 
   return (
-    <div ref={wrapRef} className="h-full w-full cursor-grab active:cursor-grabbing">
+    <div
+      ref={wrapRef}
+      className="h-full w-full cursor-grab active:cursor-grabbing"
+      onPointerDown={markUserMoved}
+      onWheel={markUserMoved}
+    >
       {size.width > 0 && (
         <ForceGraph3D<Node, Link>
           ref={graphRef}
