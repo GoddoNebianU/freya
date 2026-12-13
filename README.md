@@ -12,6 +12,12 @@
 
 数据全部保存在本地 SQLite 的 `data.db` 里，不读取配置文件，也不依赖任何外部服务。应用本身不做鉴权，适合放在反向代理后面自用。
 
+![笔记页的 3D 标签云](screenshots/notes-tag-cloud.png)
+
+![打开条目后的阅读视图](screenshots/note-detail.png)
+
+![手机宽度下的标签云](screenshots/mobile.png)
+
 ## 功能
 
 - **3D 标签云** — 条目以卡片形式悬浮在三维空间，相同标签自动连线；拖动旋转、滚轮缩放，点击卡片查看内容。
